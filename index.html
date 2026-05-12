@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EFSF — Gundam Pilot Registration</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #00e5ff;
+    --cyan-dim: #0097a7;
+    --cyan-dark: #004d57;
+    --blue: #0d47a1;
+    --bg-dark: #020c14;
+    --bg-panel: #040f1c;
+    --bg-card: #061624;
+    --text-main: #c8eaf5;
+    --text-dim: #5a8fa8;
+    --accent-red: #ff1744;
+    --accent-green: #00e676;
+    --border: rgba(0,229,255,0.2);
+    --border-bright: rgba(0,229,255,0.6);
+    --glow: 0 0 12px rgba(0,229,255,0.4);
+    --glow-strong: 0 0 24px rgba(0,229,255,0.6);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .font-orb { font-family: 'Orbitron', monospace; }
+  .font-mono { font-family: 'Share Tech Mono', monospace; }
+
+  /* Animated scanline background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,229,255,0.012) 3px, rgba(0,229,255,0.012) 4px),
+      radial-gradient(ellipse at 20% 0%, rgba(0,70,120,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 100%, rgba(0,40,80,0.2) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* HUD corner brackets */
+  .hud-box {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+  }
+  .hud-box::before, .hud-box::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    border-color: var(--cyan);
+  }
+  .hud-box::before {
+    top: -1px; left: -1px;
+    border-top: 2px solid; border-left: 2px solid;
+  }
+  .hud-box::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid; border-right: 2px solid;
+  }
+
+  /* Form inputs */
+  .hud-input {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(0,229,255,0.25);
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 10px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+  .hud-input:focus {
+    border-color: var(--cyan);
+    box-shadow: var(--glow), inset 0 0 8px rgba(0,229,255,0.06);
+  }
+  .hud-input::placeholder { color: var(--text-dim); }
+  .hud-input option { background: #040f1c; color: var(--text-main); }
+
+  /* Select arrow */
+  select.hud-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300e5ff' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-color: rgba(0,0,0,0.5);
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  /* Date input */
+  input[type="date"].hud-input::-webkit-calendar-picker-indicator {
+    filter: invert(1) sepia(1) saturate(5) hue-rotate(160deg);
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  input[type="date"].hud-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+  /* Label */
+  .hud-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    color: var(--cyan-dim);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan-dark) 0%, rgba(0,100,140,0.8) 100%);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    padding: 12px 28px;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, rgba(0,150,180,0.6) 0%, rgba(0,130,170,0.8) 100%);
+    box-shadow: var(--glow-strong);
+    color: #fff;
+  }
+  .btn-danger {
+    background: rgba(255,23,68,0.1);
+    border: 1px solid rgba(255,23,68,0.4);
+    color: var(--accent-red);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    padding: 5px 12px;
+    cursor: pointer;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+    transition: all 0.2s;
+  }
+  .btn-danger:hover {
+    background: rgba(255,23,68,0.25);
+    box-shadow: 0 0 10px rgba(255,23,68,0.3);
+  }
+  .btn-tab {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--text-dim);
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+  .btn-tab.active {
+    background: rgba(0,229,255,0.1);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: var(--glow);
+  }
+  .btn-tab:hover:not(.active) {
+    border-color: rgba(0,229,255,0.4);
+    color: var(--text-main);
+  }
+
+  /* Pilot card */
+  .pilot-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    position: relative;
+    transition: all 0.25s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    overflow: hidden;
+  }
+  .pilot-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(to right, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .pilot-card:hover {
+    border-color: rgba(0,229,255,0.5);
+    box-shadow: var(--glow);
+    transform: translateY(-2px);
+  }
+  .pilot-card:hover::before { opacity: 1; }
+
+  /* Glow text */
+  .text-glow { text-shadow: 0 0 14px rgba(0,229,255,0.6); }
+  .text-cyan { color: var(--cyan); }
+  .text-dim { color: var(--text-dim); }
+  .text-green { color: var(--accent-green); }
+  .text-red { color: var(--accent-red); }
+
+  /* Status badges */
+  .badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+  }
+  .badge-active { background: rgba(0,230,118,0.15); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.3); }
+  .badge-standby { background: rgba(0,229,255,0.1); color: var(--cyan); border: 1px solid rgba(0,229,255,0.3); }
+  .badge-grounded { background: rgba(255,23,68,0.1); color: var(--accent-red); border: 1px solid rgba(255,23,68,0.3); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--cyan-dim); border-radius: 2px; }
+
+  /* Divider */
+  .hud-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--cyan-dim), transparent);
+    margin: 20px 0;
+  }
+
+  /* Section header line */
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sec-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(0,229,255,0.3), transparent);
+  }
+
+  /* Card enter animation */
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .card-animate { animation: slideIn 0.35s ease forwards; }
+
+  /* Blinking cursor */
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .cursor { display: inline-block; width: 6px; height: 14px; background: var(--cyan); animation: blink 1s step-end infinite; vertical-align: middle; margin-left: 4px; }
+
+  /* Error state */
+  .input-error { border-color: var(--accent-red) !important; box-shadow: 0 0 8px rgba(255,23,68,0.3) !important; }
+  .err-msg { color: var(--accent-red); font-size: 0.75rem; font-family: 'Share Tech Mono', monospace; margin-top: 4px; display: none; }
+  .err-msg.show { display: block; }
+
+  /* Ticker */
+  @keyframes ticker { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+  .ticker-inner { animation: ticker 22s linear infinite; white-space: nowrap; }
+
+  /* Display value highlight */
+  .display-value {
+    background: rgba(0,229,255,0.06);
+    border: 1px solid rgba(0,229,255,0.15);
+    padding: 8px 14px;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+  }
+  .display-value .label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .display-value .val {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cyan);
+    text-shadow: 0 0 8px rgba(0,229,255,0.4);
+  }
+  .display-value.empty .val { color: var(--text-dim); font-size: 0.85rem; font-style: italic; }
+
+  /* Live preview panels */
+  .preview-panel {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 14px 16px;
+  }
+</style>
+</head>
+<body class="relative">
+<div class="relative z-10 min-h-screen flex flex-col">
+
+  <!-- TOP BAR / TICKER -->
+  <div class="border-b border-cyan-900/40 overflow-hidden" style="background:rgba(0,10,20,0.9)">
+    <div class="flex items-center gap-0">
+      <div class="shrink-0 px-4 py-1.5 font-orb text-xs text-cyan-400" style="background:rgba(0,229,255,0.12);border-right:1px solid rgba(0,229,255,0.2);letter-spacing:0.15em">
+        EFSF SYS
+      </div>
+      <div class="overflow-hidden flex-1 py-1.5">
+        <div class="ticker-inner font-mono text-xs text-dim">
+          &nbsp;&nbsp;◈ EARTH FEDERATION SPACE FORCES — MOBILE SUIT PILOT REGISTRY ◈ &nbsp;&nbsp; AUTHORIZED ACCESS ONLY ◈ &nbsp;&nbsp; ALL REGISTRATIONS ARE RECORDED AND MONITORED ◈ &nbsp;&nbsp; NEWTYPES MUST DECLARE CLASSIFICATION DURING ENROLLMENT ◈ &nbsp;&nbsp; GUNDAM UNIT ASSIGNMENTS SUBJECT TO COMMANDER APPROVAL ◈
+        </div>
+      </div>
+      <div class="shrink-0 px-4 py-1.5 font-mono text-xs" style="color:var(--accent-green);border-left:1px solid rgba(0,229,255,0.2)" id="clockDisplay">00:00:00</div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="text-center py-8 px-4 relative">
+    <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse at 50% 0%, rgba(0,80,120,0.18) 0%, transparent 65%)"></div>
+    <p class="font-mono text-xs mb-2" style="color:var(--cyan-dim);letter-spacing:0.3em">EARTH FEDERATION SPACE FORCES</p>
+    <h1 class="font-orb text-3xl sm:text-4xl font-black text-glow text-cyan mb-1" style="letter-spacing:0.1em">GUNDAM PILOT</h1>
+    <h2 class="font-orb text-xl sm:text-2xl font-bold mb-3" style="color:rgba(0,229,255,0.5);letter-spacing:0.2em">REGISTRATION SYSTEM</h2>
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono" style="border:1px solid rgba(0,230,118,0.3);background:rgba(0,230,118,0.06);color:var(--accent-green)">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-green);animation:blink 1.5s ease infinite;display:inline-block"></span>
+      SYSTEM ONLINE — ACCEPTING ENROLLMENT
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 pb-12">
+
+    <!-- TAB NAVIGATION -->
+    <div class="flex gap-2 mb-6">
+      <button class="btn-tab active" id="tabMain" onclick="switchTab('main')">◈ PILOT REGISTRY</button>
+      <button class="btn-tab" id="tabForm" onclick="switchTab('form')">⊕ NEW REGISTRATION</button>
+    </div>
+
+    <!-- ===================== MAIN TAB ===================== -->
+    <div id="pageMain">
+
+      <!-- Stats Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6" id="statsBar"></div>
+
+      <!-- Filter row -->
+      <div class="flex flex-wrap gap-3 mb-5 items-end">
+        <div>
+          <label class="hud-label">FILTER BY UNIT</label>
+          <select class="hud-input" style="width:160px" id="filterUnit" onchange="renderList()">
+            <option value="">All Units</option>
+            <option>RX-78-2 Gundam</option>
+            <option>Wing Zero</option>
+            <option>Strike Gundam</option>
+            <option>00 Gundam</option>
+            <option>Freedom Gundam</option>
+            <option>Barbatos</option>
+            <option>Unicorn Gundam</option>
+          </select>
+        </div>
+        <div>
+          <label class="hud-label">FILTER BY STATUS</label>
+          <select class="hud-input" style="width:150px" id="filterStatus" onchange="renderList()">
+            <option value="">All Status</option>
+            <option>Active</option>
+            <option>Standby</option>
+            <option>Grounded</option>
+          </select>
+        </div>
+        <div>
+          <label class="hud-label">SORT BY</label>
+          <select class="hud-input" style="width:160px" id="sortBy" onchange="renderList()">
+            <option value="newest">Newest First</option>
+            <option value="name">Name A-Z</option>
+            <option value="dob">Age (Youngest)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- List -->
+      <div id="pilotList"></div>
+      <div id="emptyState" class="hidden text-center py-16">
+        <p class="font-orb text-4xl mb-4" style="color:rgba(0,229,255,0.1)">[ NO DATA ]</p>
+        <p class="font-mono text-sm text-dim">No pilots found matching filter criteria.</p>
+      </div>
+
+      <div class="text-center mt-8">
+        <button onclick="clearAll()" class="font-mono text-xs" style="color:rgba(255,23,68,0.35);border:1px solid rgba(255,23,68,0.15);padding:6px 18px;background:transparent;cursor:pointer;transition:all 0.2s" onmouseover="this.style.color='var(--accent-red)';this.style.borderColor='rgba(255,23,68,0.4)'" onmouseout="this.style.color='rgba(255,23,68,0.35)';this.style.borderColor='rgba(255,23,68,0.15)'">
+          ✕ PURGE ALL RECORDS
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== FORM TAB ===================== -->
+    <div id="pageForm" class="hidden">
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+
+        <!-- FORM PANEL -->
+        <div class="lg:col-span-3 hud-box rounded-sm p-6">
+          <div class="sec-header mb-6">
+            <span class="font-orb text-xs text-cyan" style="letter-spacing:0.2em">ENROLLMENT FORM</span>
+          </div>
+
+          <!-- Nama -->
+          <div class="mb-5">
+            <label class="hud-label">PILOT NAME</label>
+            <input type="text" class="hud-input" id="fName" placeholder="Enter full name..." maxlength="40" oninput="livePreview()">
+            <div class="err-msg" id="errName">⚠ Name cannot be empty.</div>
+          </div>
+
+          <!-- Jenis Kelamin & Rank -->
+          <div class="grid grid-cols-2 gap-4 mb-5">
+            <div>
+              <!-- SELECT DROPDOWN — sesuai praktikum 7 -->
+              <label class="hud-label">GENDER</label>
+              <select class="hud-input" id="fGender" onchange="livePreview()">
+                <option value="">— Select —</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Unknown">Unknown</option>
+              </select>
+              <div class="err-msg" id="errGender">⚠ Please select gender.</div>
+            </div>
+            <div>
+              <!-- SELECT DROPDOWN -->
+              <label class="hud-label">PILOT RANK</label>
+              <select class="hud-input" id="fRank" onchange="livePreview()">
+                <option value="">— Select Rank —</option>
+                <option value="Cadet">Cadet</option>
+                <option value="Ensign">Ensign</option>
+                <option value="Lieutenant">Lieutenant</option>
+                <option value="Captain">Captain</option>
+                <option value="Major">Major</option>
+                <option value="Colonel">Colonel</option>
+                <option value="General">General</option>
+              </select>
+              <div class="err-msg" id="errRank">⚠ Please select rank.</div>
+            </div>
+          </div>
+
+          <!-- Unit & Newtype -->
+          <div class="grid grid-cols-2 gap-4 mb-5">
+            <div>
+              <!-- SELECT DROPDOWN -->
+              <label class="hud-label">ASSIGNED GUNDAM UNIT</label>
+              <select class="hud-input" id="fUnit" onchange="livePreview()">
+                <option value="">— Select Unit —</option>
+                <option value="RX-78-2 Gundam">RX-78-2 Gundam</option>
+                <option value="Wing Zero">Wing Zero</option>
+                <option value="Strike Gundam">Strike Gundam</option>
+                <option value="00 Gundam">00 Gundam</option>
+                <option value="Freedom Gundam">Freedom Gundam</option>
+                <option value="Barbatos">Barbatos</option>
+                <option value="Unicorn Gundam">Unicorn Gundam</option>
+              </select>
+              <div class="err-msg" id="errUnit">⚠ Please select a Gundam unit.</div>
+            </div>
+            <div>
+              <!-- SELECT DROPDOWN -->
+              <label class="hud-label">NEWTYPE CLASSIFICATION</label>
+              <select class="hud-input" id="fNewtype" onchange="livePreview()">
+                <option value="">— Select —</option>
+                <option value="Oldtype">Oldtype</option>
+                <option value="Newtype Lv.1">Newtype Lv.1</option>
+                <option value="Newtype Lv.2">Newtype Lv.2</option>
+                <option value="Newtype Lv.3">Newtype Lv.3</option>
+                <option value="Cyber Newtype">Cyber Newtype</option>
+              </select>
+              <div class="err-msg" id="errNewtype">⚠ Please select classification.</div>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="mb-5">
+            <!-- SELECT DROPDOWN -->
+            <label class="hud-label">DEPLOYMENT STATUS</label>
+            <select class="hud-input" id="fStatus" onchange="livePreview()">
+              <option value="">— Select Status —</option>
+              <option value="Active">Active</option>
+              <option value="Standby">Standby</option>
+              <option value="Grounded">Grounded</option>
+            </select>
+            <div class="err-msg" id="errStatus">⚠ Please select status.</div>
+          </div>
+
+          <!-- DATE — Tanggal Lahir -->
+          <div class="grid grid-cols-2 gap-4 mb-5">
+            <div>
+              <label class="hud-label">DATE OF BIRTH</label>
+              <input type="date" class="hud-input" id="fDob" onchange="livePreview(); computeAge()">
+              <div class="err-msg" id="errDob">⚠ Date of birth is required.</div>
+              <div class="font-mono text-xs mt-2" id="ageDisplay" style="color:var(--cyan-dim)"></div>
+            </div>
+            <!-- DATE — Tanggal Pendaftaran -->
+            <div>
+              <label class="hud-label">ENROLLMENT DATE</label>
+              <input type="date" class="hud-input" id="fEnroll" onchange="livePreview(); computeService()">
+              <div class="err-msg" id="errEnroll">⚠ Enrollment date is required.</div>
+              <div class="font-mono text-xs mt-2" id="serviceDisplay" style="color:var(--cyan-dim)"></div>
+            </div>
+          </div>
+
+          <div class="hud-divider"></div>
+
+          <!-- Alert -->
+          <div id="formAlert" class="hidden mb-4 font-mono text-xs px-4 py-3" style="border:1px solid rgba(255,23,68,0.4);background:rgba(255,23,68,0.08);color:var(--accent-red)"></div>
+          <div id="formSuccess" class="hidden mb-4 font-mono text-xs px-4 py-3" style="border:1px solid rgba(0,230,118,0.4);background:rgba(0,230,118,0.08);color:var(--accent-green)"></div>
+
+          <div class="flex gap-3">
+            <button class="btn-primary flex-1" onclick="registerPilot()">⊕ REGISTER PILOT</button>
+            <button class="btn-primary" onclick="resetForm()" style="background:rgba(0,0,0,0.4);color:var(--text-dim);clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)">↺ RESET</button>
+          </div>
+        </div>
+
+        <!-- LIVE PREVIEW PANEL (DOM data display) -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+
+          <!-- Select data display -->
+          <div class="hud-box rounded-sm p-5">
+            <div class="sec-header mb-4">
+              <span class="font-orb text-xs text-cyan" style="letter-spacing:0.15em;font-size:0.6rem">SELECT DATA (LIVE)</span>
+            </div>
+
+            <div class="space-y-3">
+              <div class="display-value" id="pv-gender">
+                <span class="label">GENDER</span>
+                <span class="val" id="pvv-gender">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-rank">
+                <span class="label">RANK</span>
+                <span class="val" id="pvv-rank">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-unit">
+                <span class="label">GUNDAM UNIT</span>
+                <span class="val" id="pvv-unit">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-newtype">
+                <span class="label">NEWTYPE CLASS</span>
+                <span class="val" id="pvv-newtype">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-status">
+                <span class="label">STATUS</span>
+                <span class="val" id="pvv-status">— awaiting input —</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Date data display -->
+          <div class="hud-box rounded-sm p-5">
+            <div class="sec-header mb-4">
+              <span class="font-orb text-xs text-cyan" style="letter-spacing:0.15em;font-size:0.6rem">DATE DATA (LIVE)</span>
+            </div>
+
+            <div class="space-y-3">
+              <div class="display-value" id="pv-dob">
+                <span class="label">DATE OF BIRTH</span>
+                <span class="val" id="pvv-dob">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-dob-fmt">
+                <span class="label">FORMATTED (ID)</span>
+                <span class="val" id="pvv-dob-fmt">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-age">
+                <span class="label">CALCULATED AGE</span>
+                <span class="val" id="pvv-age">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-enroll">
+                <span class="label">ENROLLMENT DATE</span>
+                <span class="val" id="pvv-enroll">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-enroll-day">
+                <span class="label">ENROLLMENT DAY</span>
+                <span class="val" id="pvv-enroll-day">— awaiting input —</span>
+              </div>
+              <div class="display-value" id="pv-service">
+                <span class="label">YEARS OF SERVICE</span>
+                <span class="val" id="pvv-service">— awaiting input —</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilot name live -->
+          <div class="preview-panel">
+            <p class="font-orb text-xs text-dim mb-1" style="letter-spacing:0.15em;font-size:0.6rem">PILOT ID PREVIEW</p>
+            <p class="font-orb text-sm text-cyan text-glow" id="pvv-name">
+              <span class="cursor"></span>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="modal" class="fixed inset-0 z-50 items-center justify-center p-4" style="display:none;background:rgba(0,5,15,0.92)">
+  <div class="hud-box rounded-sm w-full max-w-lg overflow-y-auto" style="max-height:90vh" id="modalContent"></div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+let pilots = JSON.parse(localStorage.getItem('gundamPilots') || '[]');
+
+// ===================== CLOCK =====================
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockDisplay').textContent =
+    [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2,'0')).join(':');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===================== TABS =====================
+function switchTab(tab) {
+  document.getElementById('pageMain').classList.toggle('hidden', tab !== 'main');
+  document.getElementById('pageForm').classList.toggle('hidden', tab !== 'form');
+  document.getElementById('tabMain').classList.toggle('active', tab === 'main');
+  document.getElementById('tabForm').classList.toggle('active', tab === 'form');
+  if (tab === 'main') renderList();
+}
+
+// ===================== LIVE PREVIEW (DOM SELECT & DATE DISPLAY) =====================
+function livePreview() {
+  // — SELECT VALUES —
+  const gender  = document.getElementById('fGender').value;
+  const rank    = document.getElementById('fRank').value;
+  const unit    = document.getElementById('fUnit').value;
+  const newtype = document.getElementById('fNewtype').value;
+  const status  = document.getElementById('fStatus').value;
+  const name    = document.getElementById('fName').value.trim();
+
+  // Tampilkan data atribut SELECT ke DOM
+  setDisplayVal('pvv-gender',  gender,  'pv-gender');
+  setDisplayVal('pvv-rank',    rank,    'pv-rank');
+  setDisplayVal('pvv-unit',    unit,    'pv-unit');
+  setDisplayVal('pvv-newtype', newtype, 'pv-newtype');
+  setDisplayVal('pvv-status',  status,  'pv-status');
+
+  // Nama preview
+  const nameEl = document.getElementById('pvv-name');
+  if (name) {
+    nameEl.innerHTML = name + ' <span class="cursor"></span>';
+  } else {
+    nameEl.innerHTML = '<span class="cursor"></span>';
+  }
+
+  // — DATE VALUES —
+  const dob    = document.getElementById('fDob').value;
+  const enroll = document.getElementById('fEnroll').value;
+
+  // Tampilkan data atribut DATE ke DOM
+  if (dob) {
+    const dobDate = new Date(dob + 'T00:00:00');
+    const formattedDob = `${dobDate.getDate()} ${MONTHS_ID[dobDate.getMonth()]} ${dobDate.getFullYear()}`;
+    const age = calcAge(dobDate);
+
+    setDisplayVal('pvv-dob',     dob,          'pv-dob');
+    setDisplayVal('pvv-dob-fmt', formattedDob, 'pv-dob-fmt');
+    setDisplayVal('pvv-age',     age + ' tahun', 'pv-age');
+  } else {
+    setDisplayVal('pvv-dob',     '', 'pv-dob');
+    setDisplayVal('pvv-dob-fmt', '', 'pv-dob-fmt');
+    setDisplayVal('pvv-age',     '', 'pv-age');
+  }
+
+  if (enroll) {
+    const enrollDate = new Date(enroll + 'T00:00:00');
+    const dayName    = DAYS[enrollDate.getDay()];
+    const yrsService = calcYearsService(enrollDate);
+
+    setDisplayVal('pvv-enroll',     enroll,       'pv-enroll');
+    setDisplayVal('pvv-enroll-day', dayName,      'pv-enroll-day');
+    setDisplayVal('pvv-service',    yrsService + ' year(s)', 'pv-service');
+  } else {
+    setDisplayVal('pvv-enroll',     '', 'pv-enroll');
+    setDisplayVal('pvv-enroll-day', '', 'pv-enroll-day');
+    setDisplayVal('pvv-service',    '', 'pv-service');
+  }
+}
+
+function setDisplayVal(elId, val, wrapId) {
+  const el   = document.getElementById(elId);
+  const wrap = document.getElementById(wrapId);
+  if (val) {
+    el.textContent = val;
+    el.style.color = 'var(--cyan)';
+    if (wrap) wrap.classList.remove('empty');
+  } else {
+    el.textContent = '— awaiting input —';
+    el.style.color = 'var(--text-dim)';
+    if (wrap) wrap.classList.add('empty');
+  }
+}
+
+function calcAge(dob) {
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return age;
+}
+
+function calcYearsService(start) {
+  const today = new Date();
+  let yrs = today.getFullYear() - start.getFullYear();
+  const m = today.getMonth() - start.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < start.getDate())) yrs--;
+  return Math.max(0, yrs);
+}
+
+function computeAge() {
+  const dob = document.getElementById('fDob').value;
+  const el  = document.getElementById('ageDisplay');
+  if (!dob) { el.textContent = ''; return; }
+  const age = calcAge(new Date(dob + 'T00:00:00'));
+  el.textContent = `► Age: ${age} year(s) old`;
+  if (age < 16) el.style.color = 'var(--accent-red)';
+  else el.style.color = 'var(--cyan-dim)';
+}
+
+function computeService() {
+  const enroll = document.getElementById('fEnroll').value;
+  const el     = document.getElementById('serviceDisplay');
+  if (!enroll) { el.textContent = ''; return; }
+  const d    = new Date(enroll + 'T00:00:00');
+  const yrs  = calcYearsService(d);
+  const day  = DAYS[d.getDay()];
+  el.textContent = `► ${day} — ${yrs} yr(s) of service`;
+  el.style.color = 'var(--cyan-dim)';
+}
+
+// ===================== VALIDATION =====================
+function validate() {
+  const fields = [
+    { id: 'fName',    errId: 'errName',    label: 'Name', check: v => v.trim() !== '' },
+    { id: 'fGender',  errId: 'errGender',  label: 'Gender',   check: v => v !== '' },
+    { id: 'fRank',    errId: 'errRank',    label: 'Rank',     check: v => v !== '' },
+    { id: 'fUnit',    errId: 'errUnit',    label: 'Unit',     check: v => v !== '' },
+    { id: 'fNewtype', errId: 'errNewtype', label: 'Newtype',  check: v => v !== '' },
+    { id: 'fStatus',  errId: 'errStatus',  label: 'Status',   check: v => v !== '' },
+    { id: 'fDob',     errId: 'errDob',     label: 'DOB',      check: v => v !== '' },
+    { id: 'fEnroll',  errId: 'errEnroll',  label: 'Enroll',   check: v => v !== '' },
+  ];
+  let ok = true;
+  fields.forEach(f => {
+    const el  = document.getElementById(f.id);
+    const err = document.getElementById(f.errId);
+    if (!f.check(el.value)) {
+      el.classList.add('input-error');
+      err.classList.add('show');
+      ok = false;
+    } else {
+      el.classList.remove('input-error');
+      err.classList.remove('show');
+    }
+  });
+  // Age check
+  if (document.getElementById('fDob').value) {
+    const age = calcAge(new Date(document.getElementById('fDob').value + 'T00:00:00'));
+    if (age < 16) {
+      document.getElementById('fDob').classList.add('input-error');
+      document.getElementById('errDob').textContent = '⚠ Pilot must be at least 16 years old.';
+      document.getElementById('errDob').classList.add('show');
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+// ===================== REGISTER =====================
+function registerPilot() {
+  document.getElementById('formAlert').classList.add('hidden');
+  document.getElementById('formSuccess').classList.add('hidden');
+
+  if (!validate()) {
+    const al = document.getElementById('formAlert');
+    al.textContent = '⚠ Please complete all fields correctly before submitting.';
+    al.classList.remove('hidden');
+    return;
+  }
+
+  const dob    = document.getElementById('fDob').value;
+  const enroll = document.getElementById('fEnroll').value;
+  const dobObj = new Date(dob + 'T00:00:00');
+  const enrObj = new Date(enroll + 'T00:00:00');
+
+  const pilot = {
+    id:         Date.now(),
+    name:       document.getElementById('fName').value.trim(),
+    gender:     document.getElementById('fGender').value,
+    rank:       document.getElementById('fRank').value,
+    unit:       document.getElementById('fUnit').value,
+    newtype:    document.getElementById('fNewtype').value,
+    status:     document.getElementById('fStatus').value,
+    dob:        dob,
+    dobFmt:     `${dobObj.getDate()} ${MONTHS_ID[dobObj.getMonth()]} ${dobObj.getFullYear()}`,
+    age:        calcAge(dobObj),
+    enroll:     enroll,
+    enrollDay:  DAYS[enrObj.getDay()],
+    service:    calcYearsService(enrObj),
+    enrollFmt:  `${enrObj.getDate()} ${MONTHS_ID[enrObj.getMonth()]} ${enrObj.getFullYear()}`,
+    registeredAt: new Date().toISOString(),
+  };
+
+  pilots.unshift(pilot);
+  localStorage.setItem('gundamPilots', JSON.stringify(pilots));
+
+  const sc = document.getElementById('formSuccess');
+  sc.textContent = `✔ Pilot [${pilot.name}] successfully registered. ID: ${pilot.id}`;
+  sc.classList.remove('hidden');
+
+  resetForm();
+  setTimeout(() => { switchTab('main'); }, 1200);
+}
+
+function resetForm() {
+  ['fName','fGender','fRank','fUnit','fNewtype','fStatus','fDob','fEnroll'].forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).classList.remove('input-error');
+  });
+  document.querySelectorAll('.err-msg').forEach(e => e.classList.remove('show'));
+  document.getElementById('ageDisplay').textContent = '';
+  document.getElementById('serviceDisplay').textContent = '';
+  livePreview();
+}
+
+// ===================== RENDER LIST =====================
+function renderList() {
+  const filterUnit   = document.getElementById('filterUnit').value;
+  const filterStatus = document.getElementById('filterStatus').value;
+  const sortBy       = document.getElementById('sortBy').value;
+
+  let list = pilots.filter(p => {
+    if (filterUnit   && p.unit   !== filterUnit)   return false;
+    if (filterStatus && p.status !== filterStatus) return false;
+    return true;
+  });
+
+  if (sortBy === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+  else if (sortBy === 'dob') list.sort((a,b) => new Date(b.dob) - new Date(a.dob));
+
+  renderStats();
+
+  const container = document.getElementById('pilotList');
+  const empty     = document.getElementById('emptyState');
+
+  if (!list.length) {
+    container.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  container.innerHTML = list.map((p, i) => pilotCardHTML(p, i)).join('');
+  container.querySelectorAll('.pilot-card').forEach((el, i) => {
+    el.style.opacity = 0;
+    setTimeout(() => { el.style.opacity = 1; el.classList.add('card-animate'); }, i * 55);
+  });
+}
+
+function renderStats() {
+  if (!pilots.length) { document.getElementById('statsBar').innerHTML = ''; return; }
+  const active   = pilots.filter(p => p.status === 'Active').length;
+  const newtypes = pilots.filter(p => p.newtype !== 'Oldtype').length;
+  const units    = [...new Set(pilots.map(p => p.unit))].length;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="hud-box rounded-sm p-4 text-center">
+      <p class="font-orb text-2xl font-black text-cyan text-glow">${pilots.length}</p>
+      <p class="font-orb text-xs text-dim mt-1" style="letter-spacing:0.12em;font-size:0.55rem">TOTAL PILOTS</p>
+    </div>
+    <div class="hud-box rounded-sm p-4 text-center">
+      <p class="font-orb text-2xl font-black text-green">${active}</p>
+      <p class="font-orb text-xs text-dim mt-1" style="letter-spacing:0.12em;font-size:0.55rem">ACTIVE</p>
+    </div>
+    <div class="hud-box rounded-sm p-4 text-center">
+      <p class="font-orb text-2xl font-black text-cyan">${newtypes}</p>
+      <p class="font-orb text-xs text-dim mt-1" style="letter-spacing:0.12em;font-size:0.55rem">NEWTYPES</p>
+    </div>
+    <div class="hud-box rounded-sm p-4 text-center">
+      <p class="font-orb text-2xl font-black" style="color:#c084fc">${units}</p>
+      <p class="font-orb text-xs text-dim mt-1" style="letter-spacing:0.12em;font-size:0.55rem">UNITS IN USE</p>
+    </div>
+  `;
+}
+
+function pilotCardHTML(p, idx) {
+  const statusCls = { Active:'badge-active', Standby:'badge-standby', Grounded:'badge-grounded' }[p.status] || 'badge-standby';
+  return `
+    <div class="pilot-card p-4 mb-3 cursor-pointer" onclick="openModal(${p.id})">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-center gap-4">
+          <div class="font-mono text-xs text-dim shrink-0" style="min-width:2.2rem">
+            ${String(idx+1).padStart(2,'0')}
+          </div>
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-orb text-sm font-bold text-cyan">${p.name}</span>
+              <span class="badge ${statusCls}">${p.status.toUpperCase()}</span>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs font-mono text-dim">
+              <span>◈ ${p.rank}</span>
+              <span>◈ ${p.unit}</span>
+              <span>◈ ${p.newtype}</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <p class="font-mono text-xs text-cyan mb-1">${p.dobFmt}</p>
+          <p class="font-mono text-xs text-dim">Age ${p.age} · ${p.service} yr service</p>
+          <button class="btn-danger mt-2" onclick="event.stopPropagation(); deletePilot(${p.id})">REMOVE</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ===================== MODAL =====================
+function openModal(id) {
+  const p = pilots.find(x => x.id === id);
+  if (!p) return;
+  const statusCls = { Active:'badge-active', Standby:'badge-standby', Grounded:'badge-grounded' }[p.status] || '';
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="p-6">
+      <div class="flex items-start justify-between mb-5">
+        <div>
+          <p class="font-mono text-xs text-dim mb-1" style="letter-spacing:0.2em">PILOT FILE — ID:${p.id}</p>
+          <h2 class="font-orb text-xl font-black text-cyan text-glow">${p.name}</h2>
+        </div>
+        <button onclick="closeModal()" class="font-mono text-lg text-dim hover:text-cyan transition-colors">✕</button>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="preview-panel">
+          <p class="font-orb text-xs text-dim mb-1" style="font-size:0.55rem;letter-spacing:0.15em">GENDER</p>
+          <p class="font-mono text-sm text-cyan">${p.gender}</p>
+        </div>
+        <div class="preview-panel">
+          <p class="font-orb text-xs text-dim mb-1" style="font-size:0.55rem;letter-spacing:0.15em">RANK</p>
+          <p class="font-mono text-sm text-cyan">${p.rank}</p>
+        </div>
+        <div class="preview-panel">
+          <p class="font-orb text-xs text-dim mb-1" style="font-size:0.55rem;letter-spacing:0.15em">ASSIGNED UNIT</p>
+          <p class="font-mono text-sm text-cyan">${p.unit}</p>
+        </div>
+        <div class="preview-panel">
+          <p class="font-orb text-xs text-dim mb-1" style="font-size:0.55rem;letter-spacing:0.15em">NEWTYPE CLASS</p>
+          <p class="font-mono text-sm text-cyan">${p.newtype}</p>
+        </div>
+        <div class="preview-panel">
+          <p class="font-orb text-xs text-dim mb-1" style="font-size:0.55rem;letter-spacing:0.15em">STATUS</p>
+          <span class="badge ${statusCls}">${p.status.toUpperCase()}</span>
+        </div>
+        <div class="preview-panel">
+          <p class="font-orb text-xs text-dim mb-1" style="font-size:0.55rem;letter-spacing:0.15em">YEARS OF SERVICE</p>
+          <p class="font-mono text-sm text-cyan">${p.service} year(s)</p>
+        </div>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <!-- DATE DATA DISPLAY -->
+      <p class="font-orb text-xs text-dim mb-3" style="letter-spacing:0.18em;font-size:0.6rem">DATE INFORMATION</p>
+      <div class="space-y-2 mb-5">
+        <div class="flex justify-between items-center py-2 border-b" style="border-color:rgba(0,229,255,0.08)">
+          <span class="font-mono text-xs text-dim">Date of Birth (RAW)</span>
+          <span class="font-mono text-xs text-cyan">${p.dob}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b" style="border-color:rgba(0,229,255,0.08)">
+          <span class="font-mono text-xs text-dim">Date of Birth (Formatted)</span>
+          <span class="font-mono text-xs text-cyan">${p.dobFmt}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b" style="border-color:rgba(0,229,255,0.08)">
+          <span class="font-mono text-xs text-dim">Calculated Age</span>
+          <span class="font-mono text-xs text-cyan">${p.age} tahun</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b" style="border-color:rgba(0,229,255,0.08)">
+          <span class="font-mono text-xs text-dim">Enrollment Date (RAW)</span>
+          <span class="font-mono text-xs text-cyan">${p.enroll}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b" style="border-color:rgba(0,229,255,0.08)">
+          <span class="font-mono text-xs text-dim">Enrollment Date (Formatted)</span>
+          <span class="font-mono text-xs text-cyan">${p.enrollFmt}</span>
+        </div>
+        <div class="flex justify-between items-center py-2">
+          <span class="font-mono text-xs text-dim">Enrolled on (Day)</span>
+          <span class="font-mono text-xs text-cyan">${p.enrollDay}</span>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button class="btn-primary flex-1" onclick="closeModal()">◈ CLOSE FILE</button>
+        <button class="btn-danger" onclick="deletePilot(${p.id}); closeModal()">REMOVE PILOT</button>
+      </div>
+    </div>`;
+
+  document.getElementById('modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+
+// ===================== DELETE / CLEAR =====================
+function deletePilot(id) {
+  pilots = pilots.filter(p => p.id !== id);
+  localStorage.setItem('gundamPilots', JSON.stringify(pilots));
+  renderList();
+}
+
+function clearAll() {
+  if (!confirm('PURGE ALL PILOT RECORDS? This action cannot be undone.')) return;
+  pilots = [];
+  localStorage.setItem('gundamPilots', JSON.stringify(pilots));
+  renderList();
+}
+
+// ===================== BOOT =====================
+renderList();
+renderStats();
+</script>
+</body>
+</html>
